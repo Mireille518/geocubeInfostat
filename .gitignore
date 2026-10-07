@@ -1,0 +1,35 @@
+# Données volumineuses
+*.csv
+*.parquet
+*.geoparquet
+*.duckdb
+*.db
+
+# Données PostgreSQL / exports
+*.dump
+*.backup
+*.sql.gz
+
+# Fichiers temporaires
+*.tmp
+*.log
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Environnement / secrets
+.env
+.env.*
+
+# Résultats locaux
+results/
+staging/
+data/

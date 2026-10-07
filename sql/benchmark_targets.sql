@@ -1,0 +1,15 @@
+-- ============================================================
+-- GeoCube Benchmark
+-- Requêtes cibles
+-- ============================================================
+
+-- Q01 : comptage global
+-- Q02 : somme globale
+-- Q03 : moyenne globale
+-- Q04 : agrégation par variable
+-- Q05 : agrégation par unité géographique
+-- Q06 : filtre temporel
+-- Q07 : filtre temporel + agrégation
+-- Q08 : jointure avec référentiel géographique
+-- Q09 : requête géospatiale
+-- Q10 : filtre spatial + temporel + agrégation
