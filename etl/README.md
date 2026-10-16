@@ -190,3 +190,60 @@ Cette progression permet de détecter les problèmes avant de lancer un transfer
 * des types correctement définis ;
 * des contrôles d'intégrité réalisés ;
 * une procédure d'import reproductible.
+
+## 11. Implémentation (orchestrateur multi-tables)
+
+Ce document décrivait initialement un pipeline simple pour une seule table.
+L'architecture complète (inventaire, découpage par lots, registre,
+reprise, validation) est détaillée dans
+[`docs/architecture.md`](../docs/architecture.md) et les décisions
+associées dans [`docs/decisions.md`](../docs/decisions.md). L'avancement
+réel est suivi dans [`docs/planning.md`](../docs/planning.md).
+
+### Modules disponibles
+
+| Module | Rôle | Dépendances externes |
+|---|---|---|
+| `checkpoint.py` | Registre de migration (SQLite, stdlib uniquement) | aucune |
+| `planner.py` | Découpage en lots disjoints (pur, sans I/O) | aucune |
+| `catalog.py`, `extractor.py`, `transform.py`, `loader.py`, `validator.py`, `orchestrator.py`, `cli.py` | À venir | `psycopg`, `clickhouse-connect` |
+
+### Environnement Python
+
+Un environnement virtuel `.venv` (à la racine du dépôt) fournit `pip` et les
+dépendances nécessaires : `psycopg`, `clickhouse-connect`, `python-dotenv`.
+La remarque précédente sur l'absence de `pip`/`venv` fonctionnel ne
+s'applique plus à cet environnement — elle ne concernait que la sandbox de
+développement initiale.
+
+### Lancer les tests actuels
+
+```bash
+cd etl
+../.venv/bin/python3 -m unittest discover -s tests -v
+```
+
+`checkpoint.py` et `planner.py` ne dépendent que de la bibliothèque standard
+(aucun accès réseau requis pour ces tests) ; `.venv` n'est nécessaire que
+pour les modules à venir qui parlent réellement à PostgreSQL/ClickHouse.
+
+### Variables d'environnement (jamais de secret en dur)
+
+À placer dans un fichier `.env` local à la racine du dépôt (déjà exclu par
+`.gitignore`), jamais en argument de commande ni dans le code :
+
+```bash
+GEOCUBE_PG_HOST=54.36.247.53
+GEOCUBE_PG_PORT=5432
+GEOCUBE_PG_DB=geocube
+GEOCUBE_PG_USER=<compte lecture seule dédié, recommandé>
+GEOCUBE_PG_PASSWORD=<à définir localement, jamais commité>
+GEOCUBE_CH_HOST=localhost
+GEOCUBE_CH_PORT=8123
+GEOCUBE_CH_DB=geo
+GEOCUBE_CH_USER=default
+GEOCUBE_CH_PASSWORD=<mot de passe de l'utilisateur ClickHouse local, jamais commité>
+```
+
+Aucune valeur ne doit jamais apparaître dans le code, les commits, ou les
+journaux d'erreur du registre.
